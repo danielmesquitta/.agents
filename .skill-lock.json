@@ -33,16 +33,6 @@
       "pluginName": "example-skills",
       "installedAt": "2026-11-26T12:33:49.195Z",
       "updatedAt": "2026-11-26T12:33:49.195Z"
-    },
-    "systematic-debugging": {
-      "source": "obra/superpowers",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/obra/superpowers.git",
-      "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
-      "skillPath": "skills/systematic-debugging/SKILL.md",
-      "skillFolderHash": "774f23e27e35cb0a89ede39156e7b079fbb84190",
-      "installedAt": "2026-11-26T12:52:33.005Z",
-      "updatedAt": "2026-11-26T12:52:33.005Z"
     }
   },
   "dismissed": {
