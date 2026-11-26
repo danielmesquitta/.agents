@@ -33,6 +33,17 @@
       "pluginName": "example-skills",
       "installedAt": "2026-11-26T12:33:49.195Z",
       "updatedAt": "2026-11-26T12:33:49.195Z"
+    },
+    "domain-modeling": {
+      "source": "mattpocock/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/mattpocock/skills.git",
+      "commit": "6f7f7831a625f040a8e06a0e7954826b87ce775a",
+      "skillPath": "skills/engineering/domain-modeling/SKILL.md",
+      "skillFolderHash": "db8ef024fb9a7b2022d57289359ae96cff0d8483",
+      "pluginName": "mattpocock-skills",
+      "installedAt": "2026-11-26T20:10:00.409Z",
+      "updatedAt": "2026-11-26T20:10:00.409Z"
     }
   },
   "dismissed": {
