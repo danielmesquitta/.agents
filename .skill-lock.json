@@ -22,6 +22,17 @@
       "pluginName": "example-skills",
       "installedAt": "2026-11-26T12:08:48.066Z",
       "updatedAt": "2026-11-26T12:08:48.066Z"
+    },
+    "webapp-testing": {
+      "source": "anthropics/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/anthropics/skills.git",
+      "commit": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba",
+      "skillPath": "skills/webapp-testing/SKILL.md",
+      "skillFolderHash": "5ffb7dc66b9fd4c25c3e400a4c00da99a349b714",
+      "pluginName": "example-skills",
+      "installedAt": "2026-11-26T12:33:49.195Z",
+      "updatedAt": "2026-11-26T12:33:49.195Z"
     }
   },
   "dismissed": {
