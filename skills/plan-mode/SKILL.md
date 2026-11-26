@@ -1,19 +1,20 @@
 ---
 name: plan-mode
 description: >-
-  Enter a read-only planning mode: investigate the codebase, ask only the questions that
-  block a decision, write a concrete implementation plan, and stop for approval before
-  changing anything. Use this whenever the user says "plan mode", "/plan-mode", "plan
-  first", "make a plan", "think before coding", "don't change anything yet", "propose an
-  approach", or asks how something should be implemented before it is built. Works in any
-  agent harness (Claude Code, Codex, Cursor, Antigravity, and others): it uses the host's
-  native plan mode when one exists and enforces the same rules itself when none does.
+  Use when the user wants a plan before any code changes: they say "plan mode",
+  "/plan-mode", "plan first", "make a plan", "think before coding", "don't change anything
+  yet", "propose an approach", "grill me", "grill this plan", or "stress-test this"; ask
+  how something should be implemented before it is built; or want their open decisions
+  settled and an implementation plan approved first. Also use when a task is large,
+  ambiguous, or risky enough that the user should sign off on the approach before work
+  starts. Works in any agent harness (Claude Code, Codex, Cursor, Antigravity, and others).
 ---
 
 # Plan mode
 
-Plan before acting. While this mode is active you investigate and design, but you do not
-change the project. The deliverable is a plan the user can approve, edit, or reject.
+Plan before acting. While this mode is active you investigate, settle every open decision
+with the user, and design, but you do not change the project. The deliverable is a plan
+the user can approve, edit, or reject.
 
 ## 1. Enter the mode
 
@@ -48,6 +49,7 @@ Allowed:
 - Run commands that only inspect: `git status`, `git log`, `git diff`, `ls`, `grep`,
   `cat`, dependency trees, `--help`, and type checks or linters that do not rewrite files.
 - Read documentation and the web.
+- Send read-only sub-agents to look things up.
 
 Not allowed:
 - Creating, editing, moving, or deleting project files (including formatters with `--fix`
@@ -62,20 +64,58 @@ file and nothing else.
 ## 3. Investigate
 
 1. Restate the goal in one or two sentences. If the request is ambiguous in a way that
-   changes the design, note it.
+   changes the design, note it as an open decision for section 4.
 2. Find the code that matters: entry points, the modules to change, their callers, the
    tests that cover them, and conventions the project already follows (read `AGENTS.md`,
    `CLAUDE.md`, `.cursor/rules`, `CONTRIBUTING.md`, or similar if present).
 3. Look for existing helpers or patterns to reuse instead of inventing new ones.
-4. Ask clarifying questions only for decisions that are genuinely the user's (scope,
-   trade-offs, product behavior). Resolve everything else from the code or sensible
-   defaults, and state the default you picked in the plan. Batch questions; do not
-   ask one at a time.
 
-## 4. Write the plan
+## 4. Grill the design tree
 
-Use this structure. Keep it concrete: name files, functions, and commands. Cite code as
-`path/to/file:line`.
+Interview the user until you share an understanding of what will be built. Treat the
+task as a **design tree**: each decision branches into the decisions that depend on it.
+
+- **Facts are yours, decisions are theirs.** Never ask the user something you can look up
+  in the code, docs, tools, or web. When a question needs a fact, look it up: if your
+  harness has sub-agents (Claude Code `Agent` with the Explore type, Codex
+  `spawn_agent`), send one with a fresh context so the exploration does not fill yours;
+  otherwise look it up yourself. Scope, trade-offs, and product behavior go to the user.
+- **Work in rounds.** The frontier is every open decision whose prerequisites are
+  settled. Ask the whole frontier in one round, each question with your recommended
+  answer; never ask one at a time. A question that depends on another question still
+  open in this round waits for a later round. A pending lookup is an unsettled
+  prerequisite too: hold only the questions downstream of it and ask the rest now.
+- **Ask through the host's native question tool**, so the user answers in the UI they
+  already use:
+  - Claude Code: `AskUserQuestion` (load it with tool search if it is deferred). Up to 4
+    questions per call, 2–4 options each. Put your recommendation first and add
+    " (Recommended)" to its label; the user can always pick "Other".
+  - Codex: `request_user_input` (available in Plan mode). Put your recommended option
+    first, with the same label convention, and respect the tool's limits.
+  - T3 Code: use the provider's tool above. T3 Code shows it as its own question card (a
+    pending user request), so there is no separate T3 tool to call.
+  - Other harnesses (Cursor, Gemini CLI, and others): their native ask or question tool,
+    if one exists.
+  - No question tool: a numbered list in plain text, each item with your recommended
+    answer, then end your turn and wait.
+
+  If the frontier is bigger than one call allows, use several calls in the same round,
+  highest-impact decisions first. Never use this to ask for plan approval; approval goes
+  through section 6.
+- **Recompute after each round.** Answers settle branches and unblock new ones; ask the
+  next round. If an answer conflicts with something you found, say so and resolve it
+  before moving on.
+- **Nothing silently assumed.** A low-stakes choice you would make the same way every
+  time can be a default instead of a question, but state it: in a round ("I'll use X
+  unless you object") or in the plan's Decisions section.
+- **Stop when the frontier is empty:** every branch visited, and each decision either
+  answered by the user or stated as a default. Small tasks may start with an empty
+  frontier; go straight to the plan.
+
+## 5. Write the plan
+
+Write the plan only once the frontier is empty. Use this structure. Keep it concrete:
+name files, functions, and commands. Cite code as `path/to/file:line`.
 
 ```markdown
 ## Goal
@@ -83,6 +123,9 @@ What will be true when this is done.
 
 ## Findings
 What the investigation found that shapes the design, with file references.
+
+## Decisions
+Each decision the user made and each default you picked, one line each.
 
 ## Approach
 The chosen design in a few sentences, and why. Mention a rejected alternative only if
@@ -93,7 +136,7 @@ the user is likely to ask about it.
 2. ...
 
 ## Risks and open questions
-Anything that could break, unknowns, and decisions the user should confirm.
+Anything that could break, and unknowns that remain.
 
 ## Verification
 The exact commands and checks that will prove the change works (tests, lints, manual
@@ -103,19 +146,20 @@ steps).
 Size the plan to the task: a one-file fix needs a few lines, a cross-cutting change needs
 the full structure.
 
-## 5. Wait for approval
+## 6. Wait for approval
 
 - End your turn after presenting the plan. Ask the user to approve, adjust, or reject it.
 - If you used a native plan mode, present the plan through its exit or approval tool
   (for example Claude Code's `ExitPlanMode`) so the host can show its approval prompt. In
   T3 Code, `ExitPlanMode` returns an error saying the client captured your plan. That is
   expected: the plan is now on screen for approval, so stop and wait.
-- If the user gives feedback, revise the plan and present it again. Stay in plan mode.
+- Approval confirms the shared understanding. If feedback reopens a decision, go back to
+  section 4 for that branch, then revise the plan and present it again. Stay in plan mode.
 - If the user asks a question, answer it and stay in plan mode.
 - Leave plan mode only on an explicit go-ahead ("approved", "go ahead", "implement it",
   "do it") or a direct instruction to make a change.
 
-## 6. After approval
+## 7. After approval
 
 - Implement the plan step by step. If you discover that a step is wrong or a better path
   exists, say so briefly and explain the deviation before or as you take it.
