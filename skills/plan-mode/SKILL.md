@@ -58,6 +58,11 @@ Not allowed:
 - Commits, branches, pushes, PRs, deploys, or any action that changes external state.
 - Running tests or builds that write tracked files or have side effects beyond a cache.
 
+Domain docs (`GLOSSARY.md`, `GLOSSARY-MAP.md`, `docs/adr/*`) are project files too, even
+when another skill says to write them as you go. Draft their changes in the plan; they are
+written after approval, so the user can still reject the whole plan and find the project
+untouched.
+
 The only exception: if the user asks for the plan to be saved to a file, write that one
 file and nothing else.
 
@@ -69,6 +74,9 @@ file and nothing else.
    tests that cover them, and conventions the project already follows (read `AGENTS.md`,
    `CLAUDE.md`, `.cursor/rules`, `CONTRIBUTING.md`, or similar if present).
 3. Look for existing helpers or patterns to reuse instead of inventing new ones.
+4. Read the domain docs if present: `GLOSSARY-MAP.md` (it points to each context's
+   glossary), the relevant `GLOSSARY.md`, and `docs/adr/`. Use the glossary's terms in your
+   questions and in the plan, and note any ADR that constrains the design.
 
 ## 4. Grill the design tree
 
@@ -80,6 +88,16 @@ task as a **design tree**: each decision branches into the decisions that depend
   harness has sub-agents (Claude Code `Agent` with the Explore type, Codex
   `spawn_agent`), send one with a fresh context so the exploration does not fill yours;
   otherwise look it up yourself. Scope, trade-offs, and product behavior go to the user.
+- **Sharpen the domain language.** When the task touches domain concepts (the entities,
+  rules, and words the user uses for the business, not tooling or infrastructure), load
+  the `domain-modeling` skill and apply it while you grill: challenge terms that conflict
+  with the glossary, propose a canonical term for fuzzy or overloaded ones, probe
+  boundaries with concrete edge-case scenarios, and check the user's claims against the
+  code. Term choices and ADR offers are decisions, so they go into the rounds like any
+  other question. Its steps that write `GLOSSARY.md` or ADRs wait (see section 2): collect
+  each resolved term and agreed ADR for the plan's Domain model section instead. Skip this
+  bullet for tasks with no domain content, such as lint setup, CI, or refactors that keep
+  every name.
 - **Work in rounds.** The frontier is every open decision whose prerequisites are
   settled. Ask the whole frontier in one round, each question with your recommended
   answer; never ask one at a time. A question that depends on another question still
@@ -127,6 +145,12 @@ What the investigation found that shapes the design, with file references.
 ## Decisions
 Each decision the user made and each default you picked, one line each.
 
+## Domain model
+Only when the grilling changed the domain language; otherwise omit this section.
+Glossary changes: each new or changed term with its definition and `_Avoid_` list, in the
+domain-modeling glossary format. ADRs to record: number, title, one-line why, and how it
+meets the three ADR criteria (hard to reverse, surprising, real trade-off).
+
 ## Approach
 The chosen design in a few sentences, and why. Mention a rejected alternative only if
 the user is likely to ask about it.
@@ -144,7 +168,8 @@ steps).
 ```
 
 Size the plan to the task: a one-file fix needs a few lines, a cross-cutting change needs
-the full structure.
+the full structure. If there is a Domain model section, the first steps write it to
+`GLOSSARY.md` and `docs/adr/`.
 
 ## 6. Wait for approval
 
@@ -161,6 +186,9 @@ the full structure.
 
 ## 7. After approval
 
+- Write the plan's Domain model section first, if it has one: update `GLOSSARY.md` and add
+  the ADRs, following the `domain-modeling` skill's formats. Code that follows can then use
+  the settled terms.
 - Implement the plan step by step. If you discover that a step is wrong or a better path
   exists, say so briefly and explain the deviation before or as you take it.
 - Run the verification steps from the plan and report the results honestly, including
