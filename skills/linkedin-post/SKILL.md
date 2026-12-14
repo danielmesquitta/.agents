@@ -25,7 +25,7 @@ Plan the example repository now. Write the tested code in `repo/` inside the pos
 Run `python3 <skill-dir>/scripts/build_post.py content.json` to check the draft and get its review ID. Show the user the actual draft in chat, including:
 
 1. The exact cover headline, every numbered slide's text and code, any table data, and the closing copy. Explain which visuals would appear where and why. Show sources and relevant test results separately from the post.
-2. **Five distinct numbered cover concepts in words only.** For each describe the scene, how it explains this topic, and where the subject sits relative to the headline. Offer different ideas, not five color changes. A suitable web image, a diagram or a fresh illustration can all work. Recommend one and explain why.
+2. **Five distinct numbered cover concepts in words only.** For each, describe the main scene, how it explains the topic, and which smaller drawings will fill the open areas around the headline. Follow the [cover composition guide](references/artwork.md) when planning all five options. Offer different ideas, not five color changes. A suitable web image, a diagram or a fresh illustration can all work. Recommend one and explain why.
 3. **The example repository.** Show its name and full URL, its description, each example with its slide, each intentional error, and the result of `make check`. Say plainly that approval of the draft also approves this public repository.
 4. Ask the user to approve or edit the draft and choose one cover. They can combine options or request new ones. Let them answer both in one reply.
 
@@ -35,7 +35,7 @@ Keep a valid choice when the other part changes. After a text, code, interior vi
 
 ## 3. Obtain the chosen artwork
 
-Only after both decisions, create or source **only the selected cover** and the planned interior visuals. Use the image generation tool for original illustrations, or search for existing images when useful. Follow [the artwork guide](references/artwork.md). Never render code, article text, or the headline into an illustration. Use legible diagrams, screenshots, images or tables on interior pages when they teach something. No image quota.
+Only after both decisions, create or source **only the selected cover** and the planned interior visuals. Use the image generation tool for original illustrations, or search for existing images when useful. Fill the cover with a main illustration and smaller drawings from the same scene. Follow [the artwork guide](references/artwork.md). Never render code, article text, or the headline into an illustration. Use legible diagrams, screenshots, images or tables on interior pages when they teach something. No image quota.
 
 ## 4. Build and check
 
@@ -45,7 +45,7 @@ From the post directory run the command below. Substitute the real script path, 
 python3 <skill-dir>/scripts/build_post.py content.json --approved-draft REVIEW_ID --cover NUMBER
 ```
 
-The builder first checks that `repo/` has its README, license, Makefile and CI workflow. Then it creates an editable PPTX and exports that same deck to PDF. It also runs checks and renders previews. Inspect every preview at phone size and at full resolution. Compare with the approved draft. Fix clipping, alignment, tiny code, overlapping art, low contrast, and inaccurate diagrams. Check the syntax colors of every code block against the code section of the template guide. Rebuild and inspect after fixes. If a fix requires a content change, get approval for that change first. Never silently substitute a different concept.
+The builder first checks that `repo/` has its README, license, Makefile and CI workflow. Then it creates an editable PPTX and exports that same deck to PDF. It also runs checks and renders previews. Inspect every preview at phone size and at full resolution. Compare with the approved draft. Check the cover at phone size. If a large area still looks empty, add or reposition a supporting drawing. Keep the headline, website, byline and main action easy to see. Fix clipping, alignment, tiny code, overlapping art, low contrast, and inaccurate diagrams. Check the syntax colors of every code block against the code section of the template guide. Rebuild and inspect after fixes. If a fix requires a content change, get approval for that change first. Never silently substitute a different concept.
 
 ## 5. Publish the example repository
 

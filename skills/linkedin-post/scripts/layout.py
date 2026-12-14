@@ -44,24 +44,34 @@ def wrap(value, family, size, max_width):
     for para in value.split("\n"):
         if not para.strip():
             continue
-        line = []
+        # A word can change weight in the middle, as the comma does in "**two**,".
+        # Keep its parts together, so a line never starts with that comma.
+        words = []
         for i, chunk in enumerate(para.split("**")):
             bold = bool(i % 2) or family == HEAD
-            for word in re.findall(r"\S+|\s+", chunk):
-                span = (word, bold, None)
-                if sum(width(s, family, size, b) for s, b, _ in line + [span]) > max_width:
-                    if not line:
-                        raise ValueError(f"Shorten the word {word}.")
-                    if line[-1][0].isspace():
-                        line.pop()
-                    lines.append(line)
-                    line = []
-                if not line and word.isspace():
-                    continue
-                if width(word, family, size, bold) > max_width:
-                    raise ValueError(f"Shorten the word {word}.")
-                if line and line[-1][1] == bold:
-                    line[-1] = (line[-1][0] + word, bold, None)
+            for n, piece in enumerate(re.findall(r"\S+|\s+", chunk)):
+                # No space on either side of the "**" mark: the same word goes on.
+                if n == 0 and words and not piece.isspace() and not words[-1][0][0].isspace():
+                    words[-1].append((piece, bold, None))
+                else:
+                    words.append([(piece, bold, None)])
+        line = []
+        for word in words:
+            text = "".join(t for t, _, _ in word)
+            if sum(width(s, family, size, b) for s, b, _ in line + word) > max_width:
+                if not line:
+                    raise ValueError(f"Shorten the word {text}.")
+                if line[-1][0].isspace():
+                    line.pop()
+                lines.append(line)
+                line = []
+            if not line and text.isspace():
+                continue
+            if sum(width(s, family, size, b) for s, b, _ in word) > max_width:
+                raise ValueError(f"Shorten the word {text}.")
+            for span in word:
+                if line and line[-1][1] == span[1]:
+                    line[-1] = (line[-1][0] + span[0], span[1], None)
                 else:
                     line.append(span)
         if line:
