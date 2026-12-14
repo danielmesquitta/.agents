@@ -1,6 +1,6 @@
 # Choosing artwork
 
-Describe the five proposals before looking for any images. Make each visual specific to the subject. The Go examples often feature a gopher. For a systems topic, a traffic scene or a concrete diagram may explain more. Keep the headline at the upper left. The cover picture fits in the remaining lower right space. Favor an isolated subject with a transparent background, a clear silhouette and few details. Keep text out of the image.
+Describe the five proposals before looking for any images. Make each visual specific to the subject. The Go examples often feature a gopher. For a systems topic, a traffic scene or a concrete diagram may explain more. Keep the headline at the upper left. The cover picture sits in the bottom right corner, close to the headline. The builder places it there and makes it as large as the free space allows. Trim the image to the subject. Empty space around the subject pushes it away from the corner and from the headline. Favor an isolated subject with a transparent background, a clear silhouette and few details. Keep text out of the image.
 
 After draft approval and cover selection:
 

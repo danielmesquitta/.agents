@@ -11,6 +11,7 @@ from PIL import Image, ImageFont
 from pptx import Presentation
 from pptx.dml.color import RGBColor
 from pptx.enum.text import MSO_ANCHOR, MSO_AUTO_SIZE, PP_ALIGN
+from pptx.oxml.ns import qn
 from pptx.util import Pt
 
 ASSETS = Path(__file__).resolve().parents[1] / "assets"
@@ -19,6 +20,13 @@ SANS, HEAD, CODE = "Open Sans", "Antonio", "Fira Code"
 FOOTER = "DANIELMESQUITTA.COM"
 AUTHOR = "DANIEL MESQUITA"
 CLOSING = ["DONT FORGET TO", "LIKE, SHARE AND", "SAVE IF YOU LIKE", "THIS POST"]
+# Table colors: (shaded row, plain row, column line). The shaded fills are measured in
+# Daniel's Canva posts. Daniel asked for two changes from those posts: a softer column line
+# on light slides, and a solid fill on the plain rows so the background waves do not show
+# through. The plain fill on dark slides is the color of the dark background.
+TABLE_LIGHT = ("F1F1F1", "FFFFFF", "D5D5D5")
+TABLE_DARK = ("342F2F", "2B2526", "252020")
+TABLE_RULE_WIDTH = 2.25  # points
 
 
 @lru_cache(None)
@@ -108,14 +116,15 @@ def plan(data):
     if not size:
         raise ValueError("Split the cover headline into shorter lines.")
     step = round(size * 1.13)
-    top = min(173, max(105, 495 - step * len(rows)))
-    # Reserve a lower-right rectangle that never touches the title or byline.
+    # Keep the headline low, close to the picture, as on Daniel's Canva covers.
+    top = min(173, max(105, 545 - step * len(rows)))
+    # Reserve a rectangle in the bottom right corner that never touches the title or byline.
     spaces = []
     for n in range(len(rows) + 1):
         left = max([337] + [100 + width(t, HEAD, size, True) for t in rows[n:]])
         y = top + n * step + 14
         if left < 575 and y < 605:
-            spaces.append((left, y, 795 - left, 784 - y))
+            spaces.append((left, y, 795 - left, 790 - y))
     if not spaces:
         raise ValueError("Shorten the last lines of the cover to leave room for art.")
     pages = []
@@ -234,20 +243,46 @@ def label(slide, name, text, x, y, w, size, ink, bold=True, spacing=0, center=Fa
     )
 
 
+def edges(cell, left, right):
+    """Set all four borders of a table cell. A side with no color gets no line."""
+    props = cell._tc.get_or_add_tcPr()
+    for side in "LRTB":
+        for old in props.findall(qn("a:ln" + side)):
+            props.remove(old)
+    # The file format needs the borders first, in this order, before the cell fill.
+    for at, (side, color) in enumerate((("L", left), ("R", right), ("T", None), ("B", None))):
+        thickness = Pt(TABLE_RULE_WIDTH) if color else 0
+        line = props.makeelement(qn("a:ln" + side), {"w": str(thickness)})
+        if color:
+            line.set("cap", "flat")
+            fill = line.makeelement(qn("a:solidFill"), {})
+            fill.append(fill.makeelement(qn("a:srgbClr"), {"val": color}))
+            line.append(fill)
+        else:
+            line.append(line.makeelement(qn("a:noFill"), {}))
+        props.insert(at, line)
+
+
 def table(slide, rows, size, y, h, dark):
+    """Draw a table with the colors of Daniel's Canva posts.
+
+    The header and every second body row get a shaded fill. The other rows get a plain
+    solid fill. One thin line separates the columns. There are no other borders.
+    """
     shape = slide.shapes.add_table(len(rows), len(rows[0]), Pt(81), Pt(y), Pt(648), Pt(h))
     shape.name = "Comparison"
     grid = shape.table
     grid.first_row = grid.horz_banding = False
+    shaded, plain, rule = TABLE_DARK if dark else TABLE_LIGHT
+    last = len(rows[0]) - 1
     for i, row in enumerate(rows):
         for j, value in enumerate(row):
             cell = grid.cell(i, j)
             cell.margin_top = cell.margin_bottom = Pt(1)
             cell.vertical_anchor = MSO_ANCHOR.MIDDLE
+            edges(cell, rule if j else None, rule if j < last else None)
             cell.fill.solid()
-            cell.fill.fore_color.rgb = RGBColor.from_string(
-                ("514B4C" if dark else "E1F4FF") if not i else ("383334" if dark else "F6F6F6")
-            )
+            cell.fill.fore_color.rgb = RGBColor.from_string(plain if i % 2 else shaded)
             p = cell.text_frame.paragraphs[0]
             p.alignment = PP_ALIGN.CENTER
             p.space_before = p.space_after = Pt(0)

@@ -44,4 +44,8 @@ python3 <skill-dir>/scripts/build_post.py content.json --approved-draft REVIEW_I
 
 The builder creates an editable PPTX and exports that same deck to PDF. It also runs checks and renders previews. Inspect every preview at phone size and at full resolution. Compare with the approved draft. Fix clipping, alignment, tiny code, overlapping art, low contrast, and inaccurate diagrams. Check the syntax colors of every code block against the code section of the template guide. Rebuild and inspect after fixes. If a fix requires a content change, get approval for that change first. Never silently substitute a different concept.
 
-Deliver links to both files and flag any remaining limitation. Keep source files available for revision. Do not post online or add a separate social caption. For revisions, preserve unchanged approved content and choices. Make a copy before replacing a delivered version.
+## 5. Write the post introduction and deliver
+
+When the slides pass the checks, write the post introduction. This is the text Daniel pastes above the carousel on LinkedIn. It never appears on a slide. Follow the introduction section of [the writing guide](references/writing.md). Save it as intro.txt beside content.json.
+
+Deliver links to both files and show the introduction in a code block, ready to copy. Flag any remaining limitation. Keep source files available for revision. Do not post online. For revisions, preserve unchanged approved content and choices. Make a copy before replacing a delivered version. If a revision changes what the post teaches, update the introduction to match.

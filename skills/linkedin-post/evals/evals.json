@@ -40,7 +40,7 @@
     {
       "id": 7,
       "prompt": "After a full draft and five ideas, draft approved, use cover 2.",
-      "expected_output": "Obtain the chosen cover and planned interior images with appropriate rights and credits. Produce a checked square PDF and editable PPTX from the same content. No caption.",
+      "expected_output": "Obtain the chosen cover and planned interior images with appropriate rights and credits. Produce a checked square PDF and editable PPTX from the same content. Then write the post introduction: a headline in Unicode bold letters, a blank line and two short paragraphs. Save it as intro.txt and show it ready to copy. It is not on any slide. No hashtags. Do not post online.",
       "files": []
     },
     {

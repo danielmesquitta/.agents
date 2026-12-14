@@ -6,8 +6,13 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from importlib.util import find_spec
 from pathlib import Path
 
+if find_spec("pptx"):
+    from pptx.enum.dml import MSO_FILL
+
+DRAWING = "http://schemas.openxmlformats.org/drawingml/2006/main"
 BUILDER = Path(__file__).resolve().parents[1] / "scripts" / "build_post.py"
 HIGHLIGHTER = BUILDER.with_name("highlight.mjs")
 GO = """type Light int
@@ -97,6 +102,48 @@ class DraftTests(unittest.TestCase):
             text=True,
         )
         self.assertIn("Slide 1: the text code has one color", result.stderr)
+
+
+@unittest.skipUnless(find_spec("pptx"), "needs python-pptx")
+class TableTests(unittest.TestCase):
+    def cells(self, dark):
+        sys.path.insert(0, str(BUILDER.parent))
+        self.addCleanup(sys.path.remove, str(BUILDER.parent))
+        from pptx import Presentation
+
+        import layout
+
+        deck = Presentation()
+        slide = deck.slides.add_slide(deck.slide_layouts[6])
+        rows = [["A", "B"], ["1", "2"], ["3", "4"]]
+        layout.table(slide, rows, 24, 100, 144, dark)
+        grid = slide.shapes[0].table
+        return [[grid.cell(i, j) for j in range(2)] for i in range(3)]
+
+    def line(self, cell, side):
+        found = cell._tc.tcPr.find(f"{{{DRAWING}}}ln{side}")
+        color = found.find(f".//{{{DRAWING}}}srgbClr")
+        return None if color is None else color.get("val")
+
+    def test_table_colors(self):
+        styles = (
+            (False, "F1F1F1", "FFFFFF", "D5D5D5"),
+            (True, "342F2F", "2B2526", "252020"),
+        )
+        for dark, shaded, plain, rule in styles:
+            cells = self.cells(dark)
+            # Every row is solid. The header and every second body row are shaded.
+            for i, color in enumerate((shaded, plain, shaded)):
+                for cell in cells[i]:
+                    self.assertEqual(cell.fill.type, MSO_FILL.SOLID)
+                    self.assertEqual(str(cell.fill.fore_color.rgb), color)
+            # Only the line between the two columns is drawn.
+            for left, right in cells:
+                self.assertEqual(self.line(left, "R"), rule)
+                self.assertEqual(self.line(right, "L"), rule)
+                for cell, sides in ((left, "LTB"), (right, "RTB")):
+                    for side in sides:
+                        self.assertIsNone(self.line(cell, side))
 
 
 class HighlightTests(unittest.TestCase):
