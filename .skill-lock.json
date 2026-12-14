@@ -1,51 +1,4 @@
 {
-  "version": 3,
-  "skills": {
-    "frontend-design": {
-      "source": "anthropics/skills",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/anthropics/skills.git",
-      "commit": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba",
-      "skillPath": "skills/frontend-design/SKILL.md",
-      "skillFolderHash": "d79e2a5bb4df4a386c2adcdd9ab8709bba28c3f6",
-      "pluginName": "example-skills",
-      "installedAt": "2026-11-26T12:08:48.065Z",
-      "updatedAt": "2026-11-26T12:08:48.065Z"
-    },
-    "skill-creator": {
-      "source": "anthropics/skills",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/anthropics/skills.git",
-      "commit": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba",
-      "skillPath": "skills/skill-creator/SKILL.md",
-      "skillFolderHash": "3cf9a8db32597ba3e24b584a3d696f4e11c7d7b6",
-      "pluginName": "example-skills",
-      "installedAt": "2026-11-26T12:08:48.066Z",
-      "updatedAt": "2026-11-26T12:08:48.066Z"
-    },
-    "webapp-testing": {
-      "source": "anthropics/skills",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/anthropics/skills.git",
-      "commit": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba",
-      "skillPath": "skills/webapp-testing/SKILL.md",
-      "skillFolderHash": "5ffb7dc66b9fd4c25c3e400a4c00da99a349b714",
-      "pluginName": "example-skills",
-      "installedAt": "2026-11-26T12:33:49.195Z",
-      "updatedAt": "2026-11-26T12:33:49.195Z"
-    },
-    "domain-modeling": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "commit": "6f7f7831a625f040a8e06a0e7954826b87ce775a",
-      "skillPath": "skills/engineering/domain-modeling/SKILL.md",
-      "skillFolderHash": "db8ef024fb9a7b2022d57289359ae96cff0d8483",
-      "pluginName": "mattpocock-skills",
-      "installedAt": "2026-11-26T20:10:00.409Z",
-      "updatedAt": "2026-11-26T20:10:00.409Z"
-    }
-  },
   "dismissed": {
     "findSkillsPrompt": true
   },
@@ -64,5 +17,41 @@
     "pi",
     "warp",
     "zed"
-  ]
+  ],
+  "skills": {
+    "domain-modeling": {
+      "commit": "6f7f7831a625f040a8e06a0e7954826b87ce775a",
+      "installedAt": "2026-11-26T20:10:00.409Z",
+      "pluginName": "mattpocock-skills",
+      "skillFolderHash": "db8ef024fb9a7b2022d57289359ae96cff0d8483",
+      "skillPath": "skills/engineering/domain-modeling/SKILL.md",
+      "source": "mattpocock/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/mattpocock/skills.git",
+      "updatedAt": "2026-11-26T20:10:00.409Z"
+    },
+    "frontend-design": {
+      "commit": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba",
+      "installedAt": "2026-11-26T12:08:48.065Z",
+      "pluginName": "example-skills",
+      "skillFolderHash": "d79e2a5bb4df4a386c2adcdd9ab8709bba28c3f6",
+      "skillPath": "skills/frontend-design/SKILL.md",
+      "source": "anthropics/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/anthropics/skills.git",
+      "updatedAt": "2026-11-26T12:08:48.065Z"
+    },
+    "skill-creator": {
+      "commit": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba",
+      "installedAt": "2026-11-26T12:08:48.066Z",
+      "pluginName": "example-skills",
+      "skillFolderHash": "3cf9a8db32597ba3e24b584a3d696f4e11c7d7b6",
+      "skillPath": "skills/skill-creator/SKILL.md",
+      "source": "anthropics/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/anthropics/skills.git",
+      "updatedAt": "2026-11-26T12:08:48.066Z"
+    }
+  },
+  "version": 3
 }
