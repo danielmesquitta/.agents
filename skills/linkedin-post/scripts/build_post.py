@@ -74,8 +74,8 @@ def check(data):
                 )
                 continue
             require(
-                isinstance(b, dict) and len(set(b) & {"code", "image", "table"}) == 1,
-                "Each block needs a paragraph, code, image or table.",
+                isinstance(b, dict) and len(set(b) & {"code", "image", "table", "list"}) == 1,
+                "Each block needs a paragraph, list, code, image or table.",
             )
             if "image" in b:
                 require(
@@ -88,6 +88,24 @@ def check(data):
                 require(
                     b["code"].strip() and re.fullmatch(r"[a-zA-Z0-9_+.-]+", b["language"]),
                     "Supply code and its language, such as go, rust, sql or bash.",
+                )
+            if "list" in b:
+                require(
+                    isinstance(b["list"], list)
+                    and b["list"]
+                    and all(
+                        isinstance(x, str) and x.strip() and x.count("**") % 2 == 0
+                        for x in b["list"]
+                    ),
+                    "Give a list one or more nonempty strings. Check **bold** pairs.",
+                )
+                require(
+                    isinstance(b.get("ordered", False), bool)
+                    and type(b.get("start", 1)) is int
+                    and b.get("start", 1) >= 1
+                    and ("start" not in b or b.get("ordered")),
+                    'Use "ordered": true for a numbered list. '
+                    'Only a numbered list can have "start", a whole number from 1.',
                 )
             if "table" in b:
                 rows = b["table"]
@@ -174,6 +192,9 @@ def main():
                     print(b["language"], b["code"], sep="\n")
                 elif "image" in b:
                     print("Planned image —", b["alt"])
+                elif "list" in b:
+                    for n, item in enumerate(b["list"], b.get("start", 1)):
+                        print(f"{n}." if b.get("ordered") else "•", item)
                 else:
                     for row in b["table"]:
                         print(" | ".join(row))

@@ -89,6 +89,23 @@ class DraftTests(unittest.TestCase):
         (root / "assets.json").write_text(json.dumps({"assets/cover-1.png": {"kind": "web"}}))
         self.assertIn("license", self.invoke("--approved-draft", review, "--cover", "1"))
 
+    def test_list(self):
+        self.data["slides"][0]["blocks"] = [{"list": ["**Wait.** Block the sender.", "Drop it."]}]
+        self.assertIn("• **Wait.** Block the sender.", self.invoke(ok=True))
+        self.data["slides"][0]["blocks"] = [{"list": []}]
+        self.assertIn("Give a list", self.invoke())
+
+    def test_ordered_list(self):
+        steps = {"list": ["Read the value.", "Write the value."], "ordered": True, "start": 3}
+        self.data["slides"][0]["blocks"] = [steps]
+        review = self.invoke(ok=True)
+        self.assertIn("3. Read the value.", review)
+        self.assertIn("4. Write the value.", review)
+        del steps["ordered"]
+        self.assertIn("numbered list", self.invoke())
+        steps.update(ordered="yes", start=1)
+        self.assertIn("numbered list", self.invoke())
+
     def test_code_language(self):
         code = self.data["slides"][0]["blocks"][1]
         code["language"] = "cobol"
@@ -144,6 +161,54 @@ class TableTests(unittest.TestCase):
                 for cell, sides in ((left, "LTB"), (right, "RTB")):
                     for side in sides:
                         self.assertIsNone(self.line(cell, side))
+
+
+@unittest.skipUnless(find_spec("pptx"), "needs python-pptx")
+class ListTests(unittest.TestCase):
+    def test_only_the_first_line_of_an_item_has_a_bullet(self):
+        sys.path.insert(0, str(BUILDER.parent))
+        self.addCleanup(sys.path.remove, str(BUILDER.parent))
+        from pptx import Presentation
+
+        import layout
+
+        long = "A long item that needs more than one line on the slide to fit all of its words."
+        items = [layout.wrap(t, layout.SANS, 32, 600) for t in ("Short item.", long)]
+        self.assertGreater(len(items[1]), 1)
+        deck = Presentation()
+        slide = deck.slides.add_slide(deck.slide_layouts[6])
+        layout.bullets(slide, items, None, 100, 32, "FFFFFF", 300)
+        marks = [
+            p._p.pPr.find(f"{{{DRAWING}}}buChar") is not None
+            for p in slide.shapes[0].text_frame.paragraphs
+        ]
+        self.assertEqual(marks, [True, True] + [False] * (len(items[1]) - 1))
+
+    def test_an_ordered_list_writes_its_numbers_as_text(self):
+        sys.path.insert(0, str(BUILDER.parent))
+        self.addCleanup(sys.path.remove, str(BUILDER.parent))
+        from pptx import Presentation
+
+        import layout
+
+        long = "A long step that needs more than one line on the slide to fit all of its words."
+        items = [layout.wrap(t, layout.SANS, 32, 580) for t in ("Short step.", long)]
+        deck = Presentation()
+        slide = deck.slides.add_slide(deck.slide_layouts[6])
+        layout.bullets(slide, items, ["9.", "10."], 100, 32, "FFFFFF", 300)
+        paragraphs = slide.shapes[0].text_frame.paragraphs
+        starts = [p.runs[0].text for p in paragraphs]
+        self.assertEqual(starts[:2], ["9.\t", "10.\t"])
+        # The numbers are always bold, even when the item text is not.
+        self.assertTrue(all(p.runs[0].font.bold for p in paragraphs[:2]))
+        self.assertFalse(paragraphs[0].runs[1].font.bold)
+        self.assertFalse(any(s.endswith("\t") for s in starts[2:]))
+        # The text starts after the widest number, and no paragraph has a bullet.
+        indent = layout.list_indent(32, ["9.", "10."])
+        self.assertGreater(indent, layout.width("10.", layout.SANS, 32, True))
+        for p in paragraphs:
+            self.assertEqual(p._p.pPr.get("marL"), str(layout.Pt(indent)))
+            self.assertIsNone(p._p.pPr.find(f"{{{DRAWING}}}buChar"))
 
 
 class HighlightTests(unittest.TestCase):

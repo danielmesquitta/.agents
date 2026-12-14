@@ -165,6 +165,20 @@ def plan(data):
                     blocks.append(("code", lines, s, len(lines) * round(1.31 * s)))
                 elif "image" in b:
                     blocks.append(("image", b, None, b.get("height", 240)))
+                elif "list" in b:
+                    # An ordered list shows "1.", "2." and so on. Other lists show bullets.
+                    first = b.get("start", 1)
+                    numbers = (
+                        [f"{first + n}." for n in range(len(b["list"]))]
+                        if b.get("ordered")
+                        else None
+                    )
+                    # Wrapped lines start under the text of the item, not under its mark.
+                    room = 636 - list_indent(body, numbers)
+                    items = [wrap(t, SANS, body, room) for t in b["list"]]
+                    height = sum(len(i) for i in items) * round(1.37 * body)
+                    height += list_gap(body) * (len(items) - 1)
+                    blocks.append(("list", (items, numbers), body, height))
                 else:
                     rows = b["table"]
                     s = next(
@@ -205,8 +219,10 @@ def style(run, family, size, bold, color, spacing=0, italic=False):
         run._r.get_or_add_rPr().set("spc", str(round(spacing * 100)))
 
 
-def textbox(slide, name, lines, x, y, w, family, size, color, step, center=False, spacing=0):
-    shape = slide.shapes.add_textbox(Pt(x), Pt(y), Pt(w), Pt(step * len(lines) + 5))
+def textbox(
+    slide, name, lines, x, y, w, family, size, color, step, center=False, spacing=0, extra=0
+):
+    shape = slide.shapes.add_textbox(Pt(x), Pt(y), Pt(w), Pt(step * len(lines) + extra + 5))
     shape.name = name
     tf = shape.text_frame
     tf.auto_size = MSO_AUTO_SIZE.NONE
@@ -224,6 +240,68 @@ def textbox(slide, name, lines, x, y, w, family, size, color, step, center=False
             run = p.add_run()
             run.text = text
             style(run, family, size, bold, ink or color, spacing, any(italic))
+    return shape
+
+
+def list_indent(size, numbers=None):
+    """Distance from the left edge of a list to the text of its items, in points.
+
+    A bullet needs a fixed space. A numbered list needs room for its widest number, in bold.
+    """
+    if not numbers:
+        return round(size * 0.85)
+    return round(max(width(n, SANS, size, True) for n in numbers) + size * 0.4)
+
+
+def list_gap(size):
+    """Extra space between two list items, in points."""
+    return round(size * 0.45)
+
+
+def bullets(slide, items, numbers, y, size, color, height):
+    """Draw a list with a hanging indent.
+
+    Each wrapped line is its own paragraph, as in the other text boxes. Only the first line
+    of an item gets a mark. A bullet list uses real PowerPoint bullets. An ordered list
+    writes each number as bold text, followed by a tab that ends where the item text starts.
+    This keeps the numbers the same in PowerPoint, LibreOffice and the PDF.
+    """
+    if numbers:
+        items = [
+            [[(number + "\t", True, None)] + item[0]] + item[1:]
+            for number, item in zip(numbers, items)
+        ]
+    lines = [line for item in items for line in item]
+    step = round(1.37 * size)
+    shape = textbox(
+        slide, "list", lines, 81, y, 652, SANS, size, color, step, extra=height - step * len(lines)
+    )
+    firsts, n = set(), 0
+    for item in items:
+        firsts.add(n)
+        n += len(item)
+    indent = Pt(list_indent(size, numbers))
+    for n, p in enumerate(shape.text_frame.paragraphs):
+        props = p._p.get_or_add_pPr()
+        props.set("marL", str(indent))
+        props.set("indent", str(-indent if n in firsts else 0))
+        if n in firsts and n:
+            p.space_before = Pt(list_gap(size))
+        if numbers:
+            marks = [props.makeelement(qn("a:buNone"), {})]
+            stops = props.makeelement(qn("a:tabLst"), {})
+            stops.append(stops.makeelement(qn("a:tab"), {"pos": str(indent), "algn": "l"}))
+            props.insert_element_before(stops, "a:defRPr", "a:extLst")
+        elif n in firsts:
+            marks = [
+                props.makeelement(qn("a:buFont"), {"typeface": SANS}),
+                props.makeelement(qn("a:buChar"), {"char": "•"}),
+            ]
+        else:
+            marks = [props.makeelement(qn("a:buNone"), {})]
+        # The file format needs the bullet settings after the spacing and before the font.
+        for mark in marks:
+            props.insert_element_before(mark, "a:tabLst", "a:defRPr", "a:extLst")
 
 
 def label(slide, name, text, x, y, w, size, ink, bold=True, spacing=0, center=False):
@@ -360,6 +438,8 @@ def compose(data, layout, root, cover, choice, records):
                 picture(
                     slide, root / b["image"], records[b["image"]], b["alt"], [(81, y, 648, h)], ink
                 )
+            elif k == "list":
+                bullets(slide, *b, y, s, ink, h)
             else:
                 textbox(slide, k, b, 81, y, 652, CODE if k == "code" else SANS, s, ink, h / len(b))
             y += h + gap

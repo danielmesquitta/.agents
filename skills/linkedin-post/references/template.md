@@ -33,13 +33,16 @@ Use UTF-8 JSON. The following fragment shows the shape. Replace every example va
     {"title": "Count the slots", "blocks": [
       {"table": [["Action", "In queue"], ["Send twice", "2"], ["Receive once", "1"]]},
       "Receiving a value frees a slot."
+    ]},
+    {"title": "Two ways to cope", "blocks": [
+      {"list": ["**Wait.** Block the sender until a slot is free.", "**Drop.** Reject the new value."]}
     ]}
   ],
   "sources": ["https://go.dev/ref/spec#Send_statements"]
 }
 ```
 
-Use simple strings for paragraphs with optional **bold**. Use the code, image and table objects above in reading order. Tables use a header row and short cells. Height is in points. Keep cover lines short. Use 2–5 lines total and place the emphasized ending in accent. Titles wrap automatically. Use a newline to force a heading break. Keep code under 40 characters per line where possible. Split dense slides or shorten the draft before review.
+Use simple strings for paragraphs with optional **bold**. Use the list, code, image and table objects above in reading order. A list has one string for each item, with optional **bold**. It is a bullet list by default. Use it for parallel items, such as options, not for normal prose. Add `"ordered": true` for a numbered list, and use that when the order matters, such as steps. The builder always makes the numbers bold: `{"list": ["Read the value.", "Write the value."], "ordered": true}`. To show code for one item, end the list after that item, add the code block, then start a new list. A numbered list that continues after such a break takes `"start"` with its first number, for example `"start": 3`. Tables use a header row and short cells. Height is in points. Keep cover lines short. Use 2–5 lines total and place the emphasized ending in accent. Titles wrap automatically. Use a newline to force a heading break. Keep code under 40 characters per line where possible. Split dense slides or shorten the draft before review.
 
 ## Code
 
