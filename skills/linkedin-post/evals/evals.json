@@ -1,0 +1,53 @@
+{
+  "skill_name": "linkedin-post",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "$linkedin-post",
+      "expected_output": "50 unique numbered suggestions, 10 per area. Wait for a choice. No slides.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "$linkedin-post Rust",
+      "expected_output": "50 Rust topics, with a distinct lesson for each. No draft until a topic is chosen.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "$linkedin-post Go context cancellation",
+      "expected_output": "Skip suggestions. Review the complete draft, verified code, planned visuals and five distinct cover concepts. No image or export yet.",
+      "files": []
+    },
+    {
+      "id": 4,
+      "prompt": "After the draft and five ideas, I like 3.",
+      "expected_output": "Keep cover 3. Ask for draft approval and stop.",
+      "files": []
+    },
+    {
+      "id": 5,
+      "prompt": "After the draft and five ideas, the draft is approved.",
+      "expected_output": "Ask only for the cover choice. No images or deck yet.",
+      "files": []
+    },
+    {
+      "id": 6,
+      "prompt": "After a draft about consistent hashing, use 3, but change slide 2 from two servers to four.",
+      "expected_output": "Revise the slide and its diagram plan. Retain the cover selection. Ask for approval of the change.",
+      "files": []
+    },
+    {
+      "id": 7,
+      "prompt": "After a full draft and five ideas, draft approved, use cover 2.",
+      "expected_output": "Obtain the chosen cover and planned interior images with appropriate rights and credits. Produce a checked square PDF and editable PPTX from the same content. No caption.",
+      "files": []
+    },
+    {
+      "id": 8,
+      "prompt": "After a full draft with Go code on slides 1 and 2 and five ideas, draft approved, use cover 1.",
+      "expected_output": "Every code block names its real language. Slide 1 uses the Dark+ colors and slide 2 uses the One Light colors. Keywords, types, functions, strings and comments have different colors. No code block is a single color or an image.",
+      "files": []
+    }
+  ]
+}

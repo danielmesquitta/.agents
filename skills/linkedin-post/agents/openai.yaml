@@ -1,0 +1,4 @@
+interface:
+  display_name: "LinkedIn Post"
+  short_description: "Plan and build Daniel’s engineering carousel posts"
+  default_prompt: "Use $linkedin-post to plan my next engineering post."

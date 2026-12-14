@@ -1,0 +1,47 @@
+---
+name: linkedin-post
+description: Plan and build Daniel Mesquita's square engineering carousel posts. Use for carousel ideas, drafts, revisions, and approved PDF and editable PowerPoint posts about software engineering, computer science, system design, Go or Rust. Use for requests to match Daniel's carousel template, not general programming questions.
+---
+
+# LinkedIn Post
+
+Keep the conversation in the user's language. Write the post in English unless asked otherwise. Use the plain-english skill for English copy. Read the current conversation first. Resume the last step the user reached, including any choices already made.
+
+## 1. Choose one topic
+
+- No topic? Suggest exactly 50 distinct, numbered ideas. Group them by software engineering, computer science, system design, Go, and Rust, ten each. Number continuously from 1 to 50.
+- A broad area such as “Rust”, “Go”, or “distributed systems”? Give 50 ideas **within that area**. Divide them into five useful subtopics. Respect any narrower constraints.
+- Give each idea a short headline and a specific lesson. Vary the problem, technique, and example. Remove duplicates across groups. Check the count. Wait for a number or topic. A numbered choice refers to the latest list.
+- A concrete subject such as “Rust's borrow checker”, “consistent hashing”, or “Go context cancellation” is enough. Skip the list, even if the user has no headline yet. If the user asks only for ideas, stop after the ideas.
+
+## 2. Draft the entire post and propose the artwork
+
+Read [the writing guide](references/writing.md) and [the template and input format](references/template.md). Work in a fresh, descriptive folder in the requested output directory or the current workspace. Keep related files together. Never overwrite an unrelated post.
+
+Research the topic. Verify technical claims against authoritative sources, test runnable code, and disclose any untested parts. Give every code block its real language so the builder can color it. Save the draft as content.json. It is fine to draft in chat if file tools are unavailable. Do not fetch artwork, make images, render slides or export files yet.
+
+Run `python3 <skill-dir>/scripts/build_post.py content.json` to check the draft and get its review ID. Show the user the actual draft in chat, including:
+
+1. The exact cover headline, every numbered slide's text and code, any table data, and the closing copy. Explain which visuals would appear where and why. Show sources and relevant test results separately from the post.
+2. **Five distinct numbered cover concepts in words only.** For each describe the scene, how it explains this topic, and where the subject sits relative to the headline. Offer different ideas, not five color changes. A suitable web image, a diagram or a fresh illustration can all work. Recommend one and explain why.
+3. Ask the user to approve or edit the draft and choose one cover. They can combine options or request new ones. Let them answer both in one reply.
+
+**Stop here.** Require both approval of this draft and an explicit cover choice. “I like 3” selects the cover only. “Draft approved” approves the copy only. Ask only for what is missing. Never infer either choice from silence, a recommendation, or approval to install this skill. Do not treat an idea number as a cover number.
+
+Keep a valid choice when the other part changes. After a text, code or interior visual change, present the changes and get approval for the revision. For a new cover round, preserve approved copy and wait for a new choice. Record a user-specified combination as the selected concept, replacing one option. If the combination is clear, their request counts as the choice. Recheck the final draft. A new topic resets both decisions.
+
+## 3. Obtain the chosen artwork
+
+Only after both decisions, create or source **only the selected cover** and the planned interior visuals. Use the image generation tool for original illustrations, or search for existing images when useful. Follow [the artwork guide](references/artwork.md). Never render code, article text, or the headline into an illustration. Use legible diagrams, screenshots, images or tables on interior pages when they teach something. No image quota.
+
+## 4. Build and check
+
+From the post directory run the command below. Substitute the real script path, current review ID and chosen number. The arguments record user decisions. They do not grant permission.
+
+```sh
+python3 <skill-dir>/scripts/build_post.py content.json --approved-draft REVIEW_ID --cover NUMBER
+```
+
+The builder creates an editable PPTX and exports that same deck to PDF. It also runs checks and renders previews. Inspect every preview at phone size and at full resolution. Compare with the approved draft. Fix clipping, alignment, tiny code, overlapping art, low contrast, and inaccurate diagrams. Check the syntax colors of every code block against the code section of the template guide. Rebuild and inspect after fixes. If a fix requires a content change, get approval for that change first. Never silently substitute a different concept.
+
+Deliver links to both files and flag any remaining limitation. Keep source files available for revision. Do not post online or add a separate social caption. For revisions, preserve unchanged approved content and choices. Make a copy before replacing a delivered version.
