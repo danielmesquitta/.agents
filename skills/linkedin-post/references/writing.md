@@ -13,7 +13,7 @@ Aim for 8–12 pages including the cover and closing page. Use fewer when the le
 
 Check current facts and APIs in official documentation, specifications, release notes or original papers. Record source URLs in the draft. Show the sources in the review and keep them in speaker notes. Distinguish measured results from hypothetical numbers. Never claim to have run a test you did not run.
 
-Use code when it teaches the point. Keep snippets short, typically 4–10 lines. Give the language and version when relevant. Test the displayed logic in an isolated example with the same inputs, including the failure case. For Go use gofmt and go test. For Rust use rustfmt and rustc --test or cargo test. Inspect compiler output for intentional failures. Mark omissions or pseudocode clearly. For SQL use a disposable database when available. Never run example migrations on an existing database. Use a diagram, comparison or worked example for concepts that need no code.
+Use code when it teaches the point. Keep snippets short, typically 4–10 lines. Give the language and version when relevant. Test the displayed logic in an isolated example with the same inputs, including the failure case. Write these tests in `repo/`, which becomes the example repository of the post. See [the repository guide](repository.md). For Go use gofmt and go test. For Rust use rustfmt and rustc --test or cargo test. Inspect compiler output for intentional failures. Mark omissions or pseudocode clearly. For SQL use a disposable database when available. Never run example migrations on an existing database. Use a diagram, comparison or worked example for concepts that need no code.
 
 ## Post introduction
 
@@ -23,5 +23,6 @@ Use this shape:
 
 1. **A bold headline on one line.** Make it a hook, not a label: a problem the reader has, a surprising claim, or news. It may differ from the cover headline. An exclamation mark is fine. LinkedIn has no bold formatting, so run `python3 <skill-dir>/scripts/bold_text.py "The headline"` and use its output.
 2. **A blank line, then two short paragraphs.** The first names the problem or the context in terms the reader recognizes. The second says what the post shows and why it is worth reading. Use one to three sentences each, 40–70 words in total.
+3. **A blank line, then the repository link on its own line:** `Code: https://github.com/danielmesquitta/<name>`. Add it only after the repository is public and its checks pass. It does not count toward the word limit. Leave it out if the draft skips the repository.
 
-Write in the first person, in Daniel's voice, as plain text. Use no hashtags, emojis, links or lists unless Daniel asks. Every claim must match the slides and their sources. The rules above still apply: no invented personal stories, unsourced numbers or exaggerated promises.
+Write in the first person, in Daniel's voice, as plain text. Use no hashtags, emojis or lists, and no link except the repository link, unless Daniel asks. Every claim must match the slides and their sources. The rules above still apply: no invented personal stories, unsourced numbers or exaggerated promises.

@@ -45,7 +45,20 @@ class DraftTests(unittest.TestCase):
                 }
             ],
             "sources": ["https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html"],
+            "repository": {
+                "name": "test-carousel",
+                "description": "Runnable examples of a move in Rust.",
+                "examples": ["examples/01_move.rs: a move transfers ownership (slide 01)"],
+            },
         }
+
+    def make_repo(self, *skip):
+        """Create the files every example repository needs, except the ones in skip."""
+        for name in ("README.md", "LICENSE", "Makefile", ".github/workflows/ci.yml"):
+            if name not in skip:
+                path = self.draft.parent / "repo" / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.touch()
 
     def invoke(self, *args, ok=False):
         self.draft.write_text(json.dumps(self.data))
@@ -65,6 +78,7 @@ class DraftTests(unittest.TestCase):
         self.assertEqual(list(self.draft.parent.iterdir()), [self.draft])
         self.assertIn("Build needs approval", self.invoke("--cover", "1"))
         self.assertIn("Build needs approval", self.invoke("--approved-draft", review))
+        self.make_repo()
         self.assertIn("cover-3.png", self.invoke("--approved-draft", review, "--cover", "3"))
         self.data["slides"][0]["title"] = "Different copy"
         self.assertIn(
@@ -84,10 +98,49 @@ class DraftTests(unittest.TestCase):
     def test_missing_rights(self):
         review = self.invoke(ok=True).split()[2].rstrip(".")
         root = self.draft.parent
+        self.make_repo()
         (root / "assets").mkdir()
         (root / "assets/cover-1.png").touch()
         (root / "assets.json").write_text(json.dumps({"assets/cover-1.png": {"kind": "web"}}))
         self.assertIn("license", self.invoke("--approved-draft", review, "--cover", "1"))
+
+    def test_repository_plan(self):
+        review = self.invoke(ok=True)
+        self.assertIn("https://github.com/danielmesquitta/test-carousel", review)
+        self.assertIn("• examples/01_move.rs", review)
+        first = review.split()[2]
+        self.data["repository"]["examples"].append("examples/02_clone.rs: a clone (slide 02)")
+        self.assertNotEqual(first, self.invoke(ok=True).split()[2])
+        self.data["repository"]["name"] = "Test_Carousel"
+        self.assertIn("repository name", self.invoke())
+        self.data["repository"]["name"] = "test-carousel"
+        self.data["repository"]["description"] = "x" * 351
+        self.assertIn("350 characters", self.invoke())
+        self.data["repository"]["description"] = "Runnable examples."
+        self.data["repository"]["examples"] = []
+        self.assertIn("List the examples", self.invoke())
+        del self.data["repository"]
+        self.assertIn("Plan the example repository", self.invoke())
+
+    def test_repository_skip(self):
+        self.data["repository"] = {"skip": "The post compares two team processes."}
+        self.assertIn("None. The post compares", self.invoke(ok=True))
+        self.data["repository"] = {"skip": " "}
+        self.assertIn("give only a reason", self.invoke())
+
+    def test_repository_files(self):
+        review = self.invoke(ok=True).split()[2].rstrip(".")
+        build = ("--approved-draft", review, "--cover", "1")
+        self.assertIn("repo/README.md, repo/LICENSE", self.invoke(*build))
+        self.make_repo("Makefile")
+        error = self.invoke(*build)
+        self.assertIn("repo/Makefile", error)
+        self.assertNotIn("repo/README.md", error)
+        self.make_repo()
+        self.assertIn("cover-1.png", self.invoke(*build))
+        self.data["repository"] = {"skip": "No useful example exists."}
+        review = self.invoke(ok=True).split()[2].rstrip(".")
+        self.assertIn("cover-1.png", self.invoke("--approved-draft", review, "--cover", "1"))
 
     def test_list(self):
         self.data["slides"][0]["blocks"] = [{"list": ["**Wait.** Block the sender.", "Drop it."]}]

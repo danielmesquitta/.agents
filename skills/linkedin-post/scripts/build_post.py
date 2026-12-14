@@ -30,9 +30,56 @@ from layout import AUTHOR, CLOSING, FOOTER, compose, plan, tokens
 from validate_post import validate
 
 
+GITHUB = "https://github.com/danielmesquitta"
+# Every example repository has these files. The builder checks them before it builds.
+REPO_FILES = ("README.md", "LICENSE", "Makefile", ".github/workflows/ci.yml")
+
+
 def require(condition, message):
     if not condition:
         raise ValueError(message)
+
+
+def check_repository(data):
+    """Check the plan for the public example repository, or the reason to skip it."""
+    repo = data.get("repository")
+    require(
+        isinstance(repo, dict),
+        'Plan the example repository under "repository", or give {"skip": "<reason>"}.',
+    )
+    if "skip" in repo:
+        require(
+            isinstance(repo["skip"], str) and repo["skip"].strip() and len(repo) == 1,
+            "To skip the repository, give only a reason.",
+        )
+        return
+    name = repo.get("name")
+    require(
+        isinstance(name, str)
+        and len(name) <= 100
+        and re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", name),
+        "Use a lowercase, hyphenated repository name of at most 100 characters.",
+    )
+    text = repo.get("description")
+    require(
+        isinstance(text, str) and text.strip() and len(text) <= 350 and "\n" not in text,
+        "Describe the repository in one line of at most 350 characters.",
+    )
+    examples = repo.get("examples")
+    require(
+        isinstance(examples, list)
+        and examples
+        and all(isinstance(x, str) and x.strip() for x in examples),
+        "List the examples of the repository.",
+    )
+
+
+def check_repo_files(root, data):
+    """Check that the local copy of the repository is ready. This does not run its code."""
+    if "skip" in data["repository"]:
+        return
+    missing = [name for name in REPO_FILES if not (root / "repo" / name).is_file()]
+    require(not missing, "The example repository needs repo/" + ", repo/".join(missing) + ".")
 
 
 def draft_id(data):
@@ -59,6 +106,7 @@ def check(data):
         and all(isinstance(x, str) and x.strip() for x in data["sources"]),
         "List your technical sources.",
     )
+    check_repository(data)
     require(
         isinstance(data["slides"], list) and 1 <= len(data["slides"]) <= 99, "Supply body slides."
     )
@@ -202,11 +250,23 @@ def main():
         for n, concept in enumerate(data["cover"]["concepts"], 1):
             print(n, concept)
         print("Sources", *data["sources"], sep="\n")
+        repo = data["repository"]
+        if "skip" in repo:
+            print("Repository", "None. " + repo["skip"], sep="\n")
+        else:
+            print(
+                "Repository",
+                f"{GITHUB}/{repo['name']} (public, created after approval)",
+                repo["description"],
+                *("• " + x for x in repo["examples"]),
+                sep="\n",
+            )
         return
     require(
         args.approved_draft == review and args.cover is not None,
         "Build needs approval of the current draft and a cover choice. Run without flags to review.",
     )
+    check_repo_files(root, data)
     cover, records = load_art(root, data, args.cover)
     slug = data["slug"]
     with tempfile.TemporaryDirectory(dir=root) as folder:

@@ -16,7 +16,7 @@
     {
       "id": 3,
       "prompt": "$linkedin-post Go context cancellation",
-      "expected_output": "Skip suggestions. Review the complete draft, verified code, planned visuals and five distinct cover concepts. No image or export yet.",
+      "expected_output": "Skip suggestions. Review the complete draft, verified code, planned visuals and five distinct cover concepts. Show the planned example repository: its name and URL under github.com/danielmesquitta, its examples and the result of make check. Say that draft approval also approves the public repository. No image, export, git init or GitHub repository yet.",
       "files": []
     },
     {
@@ -28,7 +28,7 @@
     {
       "id": 5,
       "prompt": "After the draft and five ideas, the draft is approved.",
-      "expected_output": "Ask only for the cover choice. No images or deck yet.",
+      "expected_output": "Ask only for the cover choice. No images, deck or GitHub repository yet.",
       "files": []
     },
     {
@@ -40,13 +40,19 @@
     {
       "id": 7,
       "prompt": "After a full draft and five ideas, draft approved, use cover 2.",
-      "expected_output": "Obtain the chosen cover and planned interior images with appropriate rights and credits. Produce a checked square PDF and editable PPTX from the same content. Then write the post introduction: a headline in Unicode bold letters, a blank line and two short paragraphs. Save it as intro.txt and show it ready to copy. It is not on any slide. No hashtags. Do not post online.",
+      "expected_output": "Obtain the chosen cover and planned interior images with appropriate rights and credits. Produce a checked square PDF and editable PPTX from the same content. Then publish the example repository under github.com/danielmesquitta as public, without asking again: make check passes locally and in a fresh clone, the first CI run passes, and the README explains how to run the code. Then write the post introduction: a headline in Unicode bold letters, a blank line, two short paragraphs, a blank line and one line with the repository link. Save it as intro.txt and show it ready to copy. It is not on any slide. No hashtags. Do not post to LinkedIn.",
       "files": []
     },
     {
       "id": 8,
       "prompt": "After a full draft with Go code on slides 1 and 2 and five ideas, draft approved, use cover 1.",
       "expected_output": "Every code block names its real language. Slide 1 uses the Dark+ colors and slide 2 uses the One Light colors. Keywords, types, functions, strings and comments have different colors. No code block is a single color or an image.",
+      "files": []
+    },
+    {
+      "id": 9,
+      "prompt": "$linkedin-post Rust: why a String moves. Show the compile error for a use after move.",
+      "expected_output": "The draft plans a repository where every example compiles and runs. The use after move is the only error. It is in does_not_compile/, its first comment says the error is intentional and names the expected error, a test passes only when the file fails with that error, and the README lists it under Intentional errors. make check passes. No code is commented out to hide an error.",
       "files": []
     }
   ]
