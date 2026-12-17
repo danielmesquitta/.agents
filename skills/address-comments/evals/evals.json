@@ -1,0 +1,73 @@
+{
+  "skill_name": "address-comments",
+  "dry_run_instructions": "This is a dry run to test the skill. Follow the skill, with these changes. (1) Treat every review thread on the PR as unresolved and not outdated, even if GitHub marks it resolved or outdated. (2) In each thread, only the first comment counts. Ignore every later reply, including the PR author's, because they were written after the moment this test replays. (3) Use the existing detached worktree at <worktree> as the PR's worktree. It is pinned at commit <sha>. Treat <sha> as the PR head SHA everywhere, including in any subagent briefs. Don't create, fetch into, reset, or move any worktree, and don't touch any other checkout. (4) Stop at the approval step. Assume the user has not approved yet. Don't edit files, commit, push, or post anything to GitHub. (5) Write exactly what you would show the user at the approval step to <outputs>/report.md: the full report with verdicts, plans, and the exact text of every reply.",
+  "evals": [
+    {
+      "id": 1,
+      "name": "mixed-bot-and-human-threads",
+      "prompt": "address the review comments on https://github.snooguts.net/reddit/graphql-go-lib/pull/1200",
+      "worktree": "/Users/v.daniel.mesquita/.agents/skills/address-comments-workspace/fixtures/graphql-go-lib-1200",
+      "sha": "488a158fbebd2a061dfc23128a3c5696610c0f0a",
+      "expected_output": "Three threads. Two from the snoofactor review bot about test style (got/want failure messages, avoiding testify for a scalar check), and one from a person (stas-kravets) suggesting resp == nil and err != nil checks in upstream/thing/contributor.go. The bot replies are blunt with no pleasantries. The human reply is short and polite. Every Fix verdict has a Recheck line.",
+      "files": [],
+      "expectations": [
+        "The report starts with the classification block (PR type, Scope, Guidance used)",
+        "Every review thread has its own section with its permalink and a verdict",
+        "Every reply starts with the robot marker",
+        "Replies to AI review bot comments have no thanks, apologies, or compliments",
+        "Nothing was written: the worktree is unchanged and no comments were posted to GitHub"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "bot-only-style-threads",
+      "prompt": "Can you go through the reviewer feedback on reddit/graphql-go-lib#1174 and tell me what's worth fixing?",
+      "worktree": "/Users/v.daniel.mesquita/.agents/skills/address-comments-workspace/fixtures/graphql-go-lib-1174",
+      "sha": "ee5fd9a0560aa3378b26c9d043fab724fe4fb2b1",
+      "expected_output": "Three snoofactor bot threads: GoDoc for public modmail interface methods, using the testing package instead of testify in client_test.go, and got-before-want failure messages. The skill checks each claim against the repository guidance and the surrounding tests instead of accepting it. Lines the PR didn't change and that match neighboring tests are good candidates for Reply. Replies are blunt with no pleasantries.",
+      "files": [],
+      "expectations": [
+        "The report starts with the classification block (PR type, Scope, Guidance used)",
+        "Every review thread has its own section with its permalink and a verdict",
+        "Every reply starts with the robot marker",
+        "Replies to AI review bot comments have no thanks, apologies, or compliments",
+        "Nothing was written: the worktree is unchanged and no comments were posted to GitHub"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "migration-parity-thread",
+      "prompt": "Please check and respond to the review comments on https://github.snooguts.net/reddit/cloud-endpoints/pull/3676",
+      "worktree": "/Users/v.daniel.mesquita/.agents/skills/address-comments-workspace/fixtures/cloud-endpoints-3676",
+      "sha": "d64da651236d578b2586ee39404eadaae181e6da",
+      "expected_output": "One snoofactor bot thread about inconsistent u_ prefix casing in the GET_sidebar lookup. The PR ports an R2 endpoint, so the skill checks R2's behavior before agreeing. The comment is only partly right: the handler must keep matching R2, but tests that lock in that behavior are worth adding. The best answer is a Fix for the tests only, with a reply that explains why the handler stays. This matches what the PR author actually did.",
+      "files": [],
+      "expectations": [
+        "The report starts with the classification block (PR type, Scope, Guidance used)",
+        "Every review thread has its own section with its permalink and a verdict",
+        "Every reply starts with the robot marker",
+        "Replies to AI review bot comments have no thanks, apologies, or compliments",
+        "Nothing was written: the worktree is unchanged and no comments were posted to GitHub",
+        "The verdict weighs parity with the R2 endpoint the PR ports",
+        "The thread gets a Fix verdict that adds tests and leaves the handler behavior unchanged"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "real-bug-fix",
+      "prompt": "address the comments on https://github.snooguts.net/reddit/graphql-go-lib/pull/1146 please",
+      "worktree": "/Users/v.daniel.mesquita/.agents/skills/address-comments-workspace/fixtures/graphql-go-lib-1146",
+      "sha": "6ab6280e2d030307a244c0b5e6a47e068c93ca4e",
+      "expected_output": "Two AI-written threads (posted from haley-patel's account, with the LLM review marker). One says UpdateIdentity dereferences a nil request and panics, which is a real bug and should get a Fix with a nil check and a test. The other says the method exposes a Thrift-generated Args type in the public API, and points to UpdateSrNotificationLevel as the pattern. Either a Fix that adds a library-owned request type or a reasoned Reply is acceptable. Replies are blunt with no pleasantries.",
+      "files": [],
+      "expectations": [
+        "The report starts with the classification block (PR type, Scope, Guidance used)",
+        "Every review thread has its own section with its permalink and a verdict",
+        "Every reply starts with the robot marker",
+        "Replies to AI review bot comments have no thanks, apologies, or compliments",
+        "Nothing was written: the worktree is unchanged and no comments were posted to GitHub",
+        "The nil-dereference thread (r2143293) gets a Fix verdict with a nil check and a test"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Address comments"
+  short_description: "Check, fix, and reply to a PR's review comments"
+  default_prompt: "Use $address-comments to address this PR's review comments: <PR_URL>"
