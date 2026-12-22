@@ -33,8 +33,8 @@ repos.
 - **One template:** use it.
 - **Several** (`.github/PULL_REQUEST_TEMPLATE/`): pick the one that fits the change. The default
   template often says which one to pick.
-- **None:** use `Summary`, `Requested Feedback` (only if you have questions), `Testing`,
-  `Dependencies` and `Risks` (each only if there are any).
+- **None:** use `Summary`, `Testing`, `Dependencies` and `Risks` (the last two only if there are
+  any).
 
 Keep the template's headings, their order and its fixed text. Keep every checklist item word for
 word, even the ones you leave empty, because reviewers and scripts look for them. Replace only the
@@ -83,7 +83,6 @@ Put these under the headings from section 1, and skip the ones that do not apply
 - **Dependencies**, under their own heading. Say what must happen before this PR, and which PRs
   wait for it. See below.
 - **Risks**, under their own heading. Say what can break, and whether the PR is safe to revert.
-- **Questions you need answered**, numbered, with one decision each.
 - **Testing.** Say what you checked and the result. Also say what you did not test.
 
 Explain a project name in a few words the first time. Use a table only to compare cases.
@@ -159,7 +158,7 @@ lines described in section 5. Follow the user's rules on GitHub writes.
 
 ## Example
 
-A large PR in a repo whose template has `Summary`, `Requested Feedback` and `Testing`:
+A large PR in a repo whose template has `Summary` and `Testing`:
 
 ```markdown
 ## Summary
@@ -179,11 +178,6 @@ This PR does not send any traffic to the new export. The `new_invoice_export` fl
 | :----------------------- | :------------ | :------------------------ |
 | Account with no invoices | Empty file    | File with only the header |
 | Deleted customer         | Customer name | `Deleted customer`        |
-
-## Requested Feedback
-
-1. **Deleted customers.** Can we stop showing their names? Legal asked for this in BILL-188.
-2. **Delay.** Is one minute acceptable for the finance team?
 
 ## Testing
 
@@ -229,10 +223,6 @@ A small fix in the same repo, with no dependencies or risks:
 
 Fixes the crash when an invoice has no due date ([BILL-231](https://example.com/BILL-231)). The
 export now leaves that column empty.
-
-## Requested Feedback
-
-None.
 
 ## Testing
 
